@@ -1,0 +1,77 @@
+name: Landing page browser checks
+on:
+  push:
+    branches: [main, 'qa/**']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox, webkit, msedge]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install test-only tools
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.58.2
+          npx playwright install --with-deps "$BROWSER"
+      - name: Test landing page
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/techbuddys-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8080/ > /dev/null && break; sleep 1; done
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const { chromium, firefox, webkit } = require('playwright');
+          (async () => {
+            const name = process.env.BROWSER;
+            const type = name === 'firefox' ? firefox : name === 'webkit' ? webkit : chromium;
+            const browser = await type.launch(type === chromium ? { channel: name } : {});
+            const base = 'http://127.0.0.1:8080/';
+            try {
+              for (const width of [320, 360, 390, 430, 768, 1440]) {
+                for (const reducedMotion of ['no-preference', 'reduce']) {
+                  const page = await browser.newPage({viewport: {width, height: 800}, reducedMotion});
+                  const errors = [], external = [];
+                  page.on('pageerror', e => errors.push(e.message));
+                  page.on('request', r => { if (!r.url().startsWith(base)) external.push(r.url()); });
+                  assert.equal((await page.goto(base, {waitUntil: 'load'})).status(), 200);
+                  assert.match(await page.title(), /^Tech Buddys/);
+                  assert.match(await page.locator('h1').innerText(), /Tech\s+Buddys/);
+                  assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'), 'https://techbuddys.org/social.png');
+                  assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://techbuddys.org/');
+                  assert.equal(await page.locator('meta[name="twitter:card"]').getAttribute('content'), 'summary_large_image');
+                  assert.equal(await page.locator('img').evaluate(img => img.complete && img.naturalWidth === 520), true);
+                  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'horizontal overflow');
+                  const animation = await page.locator('img').evaluate(img => getComputedStyle(img).animationName);
+                  assert.equal(animation === 'none', reducedMotion === 'reduce');
+                  await page.waitForFunction(() => Number(getComputedStyle(document.querySelector('p')).opacity) === 1);
+                  for (const asset of ['favicon.png', 'social.png']) {
+                    const res = await page.request.get(base + asset);
+                    assert.equal(res.status(), 200);
+                    assert.ok(res.headers()['content-type'].startsWith('image/png'));
+                    if (asset === 'social.png') {
+                      const bytes = await res.body();
+                      assert.equal(bytes.readUInt32BE(16), 1200);
+                      assert.equal(bytes.readUInt32BE(20), 630);
+                    }
+                  }
+                  assert.deepEqual(errors, []);
+                  assert.deepEqual(external, []);
+                  console.log(name, width, reducedMotion, 'PASS');
+                  await page.close();
+                }
+              }
+            } finally { await browser.close(); }
+          })().catch(error => {console.error(error); process.exitCode = 1;});
+          NODE
