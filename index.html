@@ -30,7 +30,7 @@ p{font-size:clamp(14px,2vw,18px);color:#555;text-align:center}
 /* Six cutouts of the approved bitmap, not a redrawn logo. All use the same cached image. */
 @supports(clip-path:polygon(0 0,100% 0,100% 100%)){
 @media(prefers-reduced-motion:no-preference){
-.is-assembling .mark img{visibility:hidden}
+.is-waiting .mark img,.is-assembling .mark img{visibility:hidden}
 .is-assembling .pieces{display:block;position:absolute;inset:0;isolation:isolate}
 .piece{position:absolute;inset:0;background:url(mark.png) center/100% 100% no-repeat;mix-blend-mode:multiply;animation:assemble 1.2s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--delay)}
 .p0{--delay:0s;transform-origin:28.8% 50.8%;clip-path:polygon(1.92% 64.44%,2.12% 51.59%,4.04% 48.25%,8.08% 45.08%,45.77% 30.79%,50.38% 30.95%,54.04% 33.49%,55.38% 36.67%,55.19% 50.16%,53.65% 53.33%,49.62% 56.67%,12.50% 70.63%,9.81% 70.79%,6.35% 69.68%,3.27% 67.14%)}
@@ -42,7 +42,7 @@ p{font-size:clamp(14px,2vw,18px);color:#555;text-align:center}
 .is-assembling h1{animation:reveal 1s 1.1s both}
 .is-assembling p{animation:reveal 1s 1.6s both}
 @keyframes assemble{from{opacity:0;transform:translateY(28px) scale(.75)}to{opacity:1;transform:none}}
-@keyframes reveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes reveal{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:none}}
 }}
 </style>
 </head>
@@ -60,15 +60,16 @@ p{font-size:clamp(14px,2vw,18px);color:#555;text-align:center}
   var main=document.querySelector('main'), img=main.querySelector('img'), tagline=main.querySelector('p');
   var motion=matchMedia('(prefers-reduced-motion: no-preference)'), ready=false, played=false;
   if(!window.CSS||!CSS.supports('clip-path','polygon(0 0,100% 0,100% 100%)')) return;
-  function finish(){main.classList.remove('is-assembling');}
-  function start(){if(!ready||played||document.visibilityState!=='visible'||!motion.matches)return;played=true;main.classList.add('is-assembling');}
-  function decoded(){if(!img.naturalWidth)return;ready=true;requestAnimationFrame(start);}
-  function loaded(){if(img.decode)img.decode().then(decoded,function(){});else decoded();}
+  function finish(){main.classList.remove('is-waiting','is-assembling');}
+  function start(){if(!ready||played||document.visibilityState!=='visible'||!motion.matches)return;played=true;main.classList.remove('is-waiting');main.classList.add('is-assembling');setTimeout(finish,3000);}
+  function decoded(){if(!img.naturalWidth){finish();return;}ready=true;requestAnimationFrame(start);}
+  function loaded(){if(img.decode)img.decode().then(decoded,decoded);else decoded();}
   function preference(){if(!motion.matches){played=true;finish();}}
-  if(!motion.matches)played=true;
+  if(!motion.matches)played=true;else main.classList.add('is-waiting');
   if(motion.addEventListener)motion.addEventListener('change',preference);else motion.addListener(preference);
   document.addEventListener('visibilitychange',start);
   tagline.addEventListener('animationend',finish);
+  img.addEventListener('error',finish,{once:true});
   if(img.complete)loaded();else img.addEventListener('load',loaded,{once:true});
 })();
 </script>
