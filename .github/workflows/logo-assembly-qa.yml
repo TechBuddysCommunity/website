@@ -24,7 +24,15 @@ jobs:
           BROWSER: ${{ matrix.browser }}
         run: |
           npm install --no-save --ignore-scripts playwright@1.58.2
-          npx playwright install --with-deps "$BROWSER"
+          if [[ "$BROWSER" == msedge ]] && command -v microsoft-edge-stable >/dev/null 2>&1; then
+            microsoft-edge-stable --version
+            echo "Using runner-installed Edge (no redundant system font download)."
+          elif [[ "$BROWSER" == msedge ]] && command -v microsoft-edge >/dev/null 2>&1; then
+            microsoft-edge --version
+            echo "Using runner-installed Edge."
+          else
+            npx playwright install --with-deps "$BROWSER"
+          fi
       - name: Compare exact candidate to approved original
         env:
           BROWSER: ${{ matrix.browser }}
