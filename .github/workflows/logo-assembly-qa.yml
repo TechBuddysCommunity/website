@@ -1,0 +1,115 @@
+name: Logo assembly and public TLS checks
+on:
+  pull_request:
+    branches: [main]
+    paths: [index.html, mark.png, .github/workflows/logo-assembly-qa.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, firefox, webkit, msedge]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Install test-only browsers
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.58.2
+          npx playwright install --with-deps "$BROWSER"
+      - name: Compare exact candidate to approved original
+        env:
+          BROWSER: ${{ matrix.browser }}
+        run: |
+          mkdir -p /tmp/techbuddys-original
+          git show 35b024f256c845c187edf5c2f14e9fe2394ce22d:index.html > /tmp/techbuddys-original/index.html
+          cp mark.png /tmp/techbuddys-original/mark.png
+          python3 -m http.server 8080 --bind 127.0.0.1 > /tmp/techbuddys-http.log 2>&1 &
+          python3 -m http.server 8081 --bind 127.0.0.1 --directory /tmp/techbuddys-original > /tmp/techbuddys-original.log 2>&1 &
+          for port in 8080 8081; do
+            for i in {1..20}; do curl -fsS http://127.0.0.1:$port/ > /dev/null && break; sleep 1; done
+            curl -fsS http://127.0.0.1:$port/ > /dev/null
+          done
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const { chromium, firefox, webkit } = require('playwright');
+          const BASE='http://127.0.0.1:8080/', OLD='http://127.0.0.1:8081/';
+          const tag='Something better is coming.';
+          const settled = page => page.waitForFunction(() => !document.querySelector('main').classList.contains('is-assembling') && !document.querySelector('main').classList.contains('is-waiting'));
+          const geometry = page => page.evaluate(() => ['img','h1','.brand'].map(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.x,r.y,r.width,r.height]}));
+          async function staticChecks(page){
+            assert.equal(await page.locator('p').innerText(), tag);
+            assert.equal(await page.locator('meta[name="description"]').getAttribute('content'),tag);
+            assert.equal(await page.locator('meta[property="og:description"]').getAttribute('content'),tag);
+            assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'),'https://techbuddys.org/social.png');
+            assert.equal(await page.locator('img').evaluate(i=>i.complete&&i.naturalWidth===520&&i.naturalHeight===630&&getComputedStyle(i).visibility==='visible'),true);
+            assert.equal(await page.locator('.pieces').evaluate(e=>getComputedStyle(e).display),'none');
+            assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'horizontal overflow');
+          }
+          (async()=>{
+            const name=process.env.BROWSER, type=name==='firefox'?firefox:name==='webkit'?webkit:chromium;
+            const browser=await type.launch(type===chromium?{channel:name}:{});
+            try{
+              for(const width of [320,390,430,1440]){
+                const context=await browser.newContext({viewport:{width,height:844},reducedMotion:'no-preference',hasTouch:width<500,...(name==='webkit'&&width<500?{isMobile:true,deviceScaleFactor:3}:{})});
+                const page=await context.newPage(), errors=[];
+                page.on('pageerror',e=>errors.push(e.message));
+                await page.goto(BASE,{waitUntil:'load'});
+                await page.waitForFunction(()=>document.querySelector('main').classList.contains('is-assembling'));
+                const parts=await page.locator('.piece').evaluateAll(items=>items.map(e=>({name:getComputedStyle(e).animationName,delay:getComputedStyle(e).animationDelay,clip:getComputedStyle(e).clipPath})));
+                assert.equal(parts.length,6);assert.equal(new Set(parts.map(p=>p.delay)).size,6);assert.ok(parts.every(p=>p.name==='assemble'&&p.clip!=='none'));
+                await settled(page); await staticChecks(page);
+                const before=await geometry(page);
+                await page.goto(OLD,{waitUntil:'load'});
+                await page.waitForFunction(()=>getComputedStyle(document.querySelector('img')).opacity==='1'&&getComputedStyle(document.querySelector('h1')).opacity==='1');
+                const original=await geometry(page);
+                for(let i=0;i<original.length;i++)for(let j=0;j<4;j++)assert.ok(Math.abs(before[i][j]-original[i][j])<=2,'settled geometry differs: '+JSON.stringify({width,before,original}));
+                assert.deepEqual(errors,[]);await context.close();console.log(name,width,'assembly/layout PASS');
+              }
+              // During a delayed image load, the logo stays hidden (no full-logo flash),
+              // the text remains available, and animation begins after image readiness.
+              const slow=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'no-preference'});
+              await slow.route('**/mark.png',async route=>{await new Promise(r=>setTimeout(r,1200));await route.continue();});
+              await slow.goto(BASE,{waitUntil:'domcontentloaded'});
+              await slow.waitForFunction(()=>document.querySelector('main').classList.contains('is-waiting'));
+              assert.equal(await slow.locator('img').evaluate(i=>getComputedStyle(i).visibility),'hidden');
+              assert.equal(await slow.locator('h1').evaluate(e=>getComputedStyle(e).visibility),'visible');
+              await slow.waitForFunction(()=>document.querySelector('main').classList.contains('is-assembling'));
+              assert.equal(await slow.locator('img').evaluate(i=>i.complete&&i.naturalWidth===520),true);
+              await slow.emulateMedia({reducedMotion:'reduce'});await settled(slow);await staticChecks(slow);
+              await slow.emulateMedia({reducedMotion:'no-preference'});
+              assert.equal(await slow.locator('main').evaluate(e=>e.className),'');
+              await slow.close();console.log(name,'delayed asset/live motion preference PASS');
+              for(const opts of [{reducedMotion:'reduce'},{javaScriptEnabled:false}]){
+                const page=await browser.newPage({viewport:{width:390,height:844},...opts});await page.goto(BASE,{waitUntil:'load'});await staticChecks(page);
+                assert.equal(await page.locator('main').evaluate(e=>e.className),'');await page.close();
+              }
+              console.log(name,'reduced-motion and no-JS fallback PASS');
+            }finally{await browser.close();}
+          })().catch(e=>{console.error(e);process.exitCode=1;});
+          NODE
+  public-tls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Verify real public TLS, certificate names and redirects
+        shell: bash
+        run: |
+          set -euo pipefail
+          for host in techbuddys.org www.techbuddys.org; do
+            timeout 25 openssl s_client -connect "$host:443" -servername "$host" -verify_hostname "$host" -verify_return_error -CApath /etc/ssl/certs </dev/null > "/tmp/$host.pem"
+            openssl x509 -in "/tmp/$host.pem" -noout -issuer -subject -ext subjectAltName -startdate -enddate
+            for scheme in https http; do
+              final=$(curl -fsSL --max-redirs 5 --max-time 25 -o /dev/null -w '%{url_effective}' "$scheme://$host/")
+              echo "$scheme://$host/ -> $final"
+              test "$final" = https://techbuddys.org/
+            done
+          done
