@@ -20,5 +20,12 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [starter tasks](https://github.com/TechB
 
 [WEAVE.md](WEAVE.md) records the existing GGDS-inspired semantic patterns with their original licence notices. This is an independent community site, not a Government of Ghana service. Poppins is licensed under OFL and the adapted GGDS patterns retain Apache 2.0 notices. Do not assume the community has adopted a broader licence.
 
+Run the dependency-free checks before opening a pull request:
+
+```sh
+node check-teaser.mjs
+node check-site.mjs
+```
+
 ## Deployment
 Cloudflare Pages deploys from main; previews from pull request branches. Build output is the repository root. Keep all costs at zero. Do not commit credentials, private data or unapproved dependencies.
