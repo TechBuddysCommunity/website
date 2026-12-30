@@ -4,16 +4,13 @@
   const art = document.querySelector('#mosaic-art');
   const canvas = art.querySelector('canvas');
   const original = art.querySelector('img');
-  const preference = document.querySelector('.artwork-preference');
-  const control = preference.querySelector('button');
-  const label = control.querySelector('.control-text');
   const ctx = canvas.getContext('2d', {alpha:false});
   if (!ctx) return;
   const patterns = ['original','market-day','kente','story-tree','columns','talking-drum','orbit','courtyard','bloom','coastal-journeys','people','shared-threads','steps','many-voices','crossing','gold'];
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
-  const compact = matchMedia('(max-width: 900px)');
   const dwell = 4600, duration = 1050, cols = 4, rows = 6;
-  let W = 416, H = 600, current = null, index = 0, timer = null, raf = null, generation = 0, visible = true, paused = false, transitioning = false;
+  const W=1248,H=1800; // Full-resolution 3x source pixels, capped regardless of devicePixelRatio.
+  let current = null, index = 0, timer = null, raf = null, generation = 0, visible = true, paused = false, transitioning = false;
   try { paused = localStorage.getItem('tb-artwork-reduced') === 'true'; } catch (_) {}
   const canRun = () => motion.matches && !paused && visible && !document.hidden;
   const path = i => 'mosaic-' + patterns[i] + '.webp';
@@ -39,18 +36,23 @@
       }
     });
   }
-  function sizeCanvas(){
-    // 416×600 on phones, 624×900 on larger viewports; never scale with devicePixelRatio.
-    W=compact.matches?416:624;H=compact.matches?600:900;
-    if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H}
-  }
   function paint(img){ctx.drawImage(img,0,0,W,H)}
   function controls(){
-    preference.hidden=false;
-    const off=paused||!motion.matches;
-    control.setAttribute('aria-pressed',String(off));
-    control.setAttribute('aria-disabled',String(!motion.matches));
-    label.textContent=!motion.matches?'Motion off (device setting)':'Reduce artwork motion';
+    if(!motion.matches){
+      art.setAttribute('aria-hidden','true');
+      for(const name of ['role','tabindex','aria-label','aria-pressed','title','data-motion-hint'])art.removeAttribute(name);
+      return;
+    }
+    // No extra visible controls: the artwork itself is a pause/resume target.
+    // A focus-only instruction is available for keyboard users; screen readers get a stable toggle name.
+    art.removeAttribute('aria-hidden');
+    art.setAttribute('role','button');
+    art.setAttribute('tabindex','0');
+    art.setAttribute('aria-label','Pause artwork animation');
+    art.setAttribute('aria-pressed',String(paused));
+    const hint=paused?'Resume artwork animation':'Pause artwork animation';
+    art.setAttribute('title',hint);
+    art.setAttribute('data-motion-hint',hint+' (Enter or Space)');
   }
   function clear(){
     generation++;
@@ -104,7 +106,7 @@
     raf=requestAnimationFrame(frame);
   }
   async function sync(){
-    controls();clear();sizeCanvas();
+    controls();clear();
     if(!motion.matches){canvas.hidden=true;current=null;index=0;art.dataset.pattern='original';return}
     if(current){paint(current);canvas.hidden=false;if(canRun())prepare();return}
     if(!canRun())return;
@@ -115,13 +117,23 @@
       current=img;index=0;paint(img);canvas.hidden=false;art.dataset.pattern='original';prepare();
     }catch(_){canvas.hidden=true}
   }
-  control.addEventListener('click',()=>{
+  function toggle(){
     if(!motion.matches)return;
     paused=!paused;
     try{localStorage.setItem('tb-artwork-reduced',String(paused))}catch(_){}
     sync();
+  }
+  art.addEventListener('click',toggle);
+  art.addEventListener('keydown',event=>{
+    if(!motion.matches)return;
+    if(event.key==='Enter'||event.key===' '){
+      event.preventDefault();
+      if(event.key==='Enter'&&!event.repeat)toggle();
+    }
   });
-  compact.addEventListener?.('change',sync);
+  art.addEventListener('keyup',event=>{
+    if(motion.matches&&event.key===' '){event.preventDefault();toggle()}
+  });
   motion.addEventListener?.('change',sync);
   document.addEventListener('visibilitychange',sync);
   if('IntersectionObserver' in window){

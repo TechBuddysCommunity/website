@@ -12,30 +12,20 @@ h1{font-size:clamp(3.1rem,5.95vw,7.6rem);font-weight:700;line-height:1.045;lette
 .mosaic{position:relative;isolation:isolate;overflow:hidden;min-height:100%;background:#142e27}
 .mosaic-base,.mosaic-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 .mosaic-canvas[hidden]{display:none!important}
-.artwork-preference[hidden]{display:block!important;visibility:hidden;pointer-events:none}
-.artwork-preference{margin-top:auto}
-.motion-control{appearance:none;display:flex;align-items:center;gap:.6rem;min-width:44px;min-height:44px;padding:.5rem .65rem;margin-left:-.65rem;background:transparent;border:1px solid transparent;border-radius:.25rem;color:#334a44;font:inherit;font-size:.82rem;cursor:pointer;text-align:left;max-width:100%}
-.motion-control:hover:not([aria-disabled="true"]){background:#edf5ef;color:var(--ink)}
-.motion-control:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-.motion-control[aria-pressed="true"]{background:#edf5ef;border-color:#b4c9bd;color:var(--ink)}
-.motion-control[aria-disabled="true"]{cursor:default}
-.control-icon{width:1.4rem;height:1.4rem;flex:none;border:1px solid #6e8379;border-radius:50%;display:grid;place-items:center;position:relative}
-.control-icon::before{content:"";width:6px;height:8px;border-left:2px solid currentColor;border-right:2px solid currentColor}
-.motion-control[aria-pressed="true"] .control-icon::before{width:0;height:0;border-left:6px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent;border-right:0;margin-left:2px}
-@media(min-width:901px){.message{padding-bottom:4rem}.artwork-preference{position:absolute;bottom:clamp(1.3rem,4vh,3rem);left:clamp(2rem,7vw,7.75rem);margin:0}}
+.mosaic[role="button"]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mosaic[role="button"]:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.mosaic[role="button"]:focus-visible::before{content:"";position:absolute;z-index:1;inset:5px;border:3px solid white;box-shadow:0 0 0 1px var(--focus);pointer-events:none}
+.mosaic[role="button"]:focus-visible::after{content:attr(data-motion-hint);position:absolute;z-index:1;left:1rem;bottom:1rem;max-width:calc(100% - 2rem);padding:.65rem .85rem;background:#fff;color:var(--ink);border:2px solid var(--focus);font:700 .875rem/1.4 Poppins,Arial,sans-serif}
 @media(max-width:900px){
- .teaser{grid-template-columns:1fr;grid-template-rows:auto minmax(21rem,1fr);min-height:100vh;min-height:100svh}
+ .teaser{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;min-height:0;align-content:start}
  .message{gap:clamp(1rem,3vw,1.75rem);padding:clamp(1.4rem,5.6vw,4rem) clamp(1.3rem,6vw,4rem) clamp(1.2rem,4vw,2rem);justify-content:flex-start}
  .wordmark{font-size:clamp(1.04rem,3.8vw,1.5rem)}
  .wordmark img{width:clamp(2.1rem,8vw,3.1rem)}
  h1{font-size:clamp(2.35rem,8.4vw,5.2rem);max-width:15ch;letter-spacing:-.055em;line-height:1.09;text-wrap:balance}
  .wide-break{display:none}
- .artwork-preference{margin:-.3rem 0 0}
- .motion-control{font-size:.8rem}
- .mosaic{min-height:21rem}
+ .mosaic{min-height:0;width:100%;aspect-ratio:832/1200}
+ .mosaic-base,.mosaic-canvas{object-fit:contain}
 }
-@media(max-width:360px){.message{padding:1.2rem 1.15rem 1rem;gap:1rem}h1{font-size:2.35rem}.teaser{grid-template-rows:auto minmax(19rem,1fr)}.mosaic{min-height:19rem}}
-@media(min-width:901px) and (max-height:530px){.message{padding-block:2rem 5rem;gap:1.7rem}h1{font-size:clamp(2.7rem,5vw,4.5rem)}}
+@media(max-width:360px){.message{padding:1.2rem 1.15rem 1rem;gap:1rem}h1{font-size:2.35rem}}
+@media(min-width:901px) and (max-height:530px){.message{padding-block:2rem;gap:1.7rem}h1{font-size:clamp(2.7rem,5vw,4.5rem)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-/* Keep the accessibility preference on one quiet line. */
-.motion-control{width:max-content;max-width:100%;white-space:nowrap}
