@@ -1,1 +1,41 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tech Buddys — Coming soon</title><meta name="description" content="Something is coming together."><link rel="canonical" href="https://techbuddys.org/"><link rel="icon" href="/favicon.png"><meta property="og:type" content="website"><meta property="og:title" content="Tech Buddys"><meta property="og:description" content="Something is coming together."><meta property="og:url" content="https://techbuddys.org/"><meta property="og:image" content="https://techbuddys.org/social.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><style>*{box-sizing:border-box}body{margin:0;background:#fff;color:#080808;font-family:Arial,sans-serif}main{min-height:100vh;min-height:100svh;display:grid;place-content:center;justify-items:center;padding:24px;gap:30px}.brand{display:flex;align-items:center;gap:clamp(10px,3vw,32px)}img{width:clamp(85px,25vw,250px);height:auto;animation:enter 1s both}h1{font-size:clamp(38px,9vw,105px);line-height:.88;letter-spacing:-.065em;margin:0;font-weight:900;animation:enter 1s .35s both}small{display:block;font-size:clamp(12px,2.5vw,27px);letter-spacing:.08em;margin-top:16px;font-weight:400}p{font-size:clamp(14px,2vw,18px);color:#555;text-align:center;animation:enter 1s .7s both}@keyframes enter{from{opacity:0;transform:translateY(20px) scale(.94)}to{opacity:1;transform:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style></head><body><main><div class="brand"><img src="mark.png" alt="" width="520" height="630"><h1>Tech<br>Buddys<small>techbuddys.org</small></h1></div><p>Something is coming together.</p></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Tech Buddys — Coming soon</title>
+  <meta name="description" content="Something better is coming.">
+  <link rel="canonical" href="https://techbuddys.org/">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Tech Buddys">
+  <meta property="og:description" content="Something better is coming.">
+  <meta property="og:url" content="https://techbuddys.org/">
+  <meta property="og:image" content="https://techbuddys.org/mosaic-social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Tech Buddys: Something better is coming, beside colourful geometric artwork.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://techbuddys.org/mosaic-social.png">
+  <meta name="twitter:image:alt" content="Tech Buddys mosaic coming-soon page.">
+  <link rel="preload" href="Poppins_700Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="teaser.css">
+</head>
+<body>
+  <main class="teaser">
+    <section class="message" aria-labelledby="teaser-heading">
+      <div class="wordmark">
+        <img src="mark.png" alt="" width="520" height="630" decoding="async">
+        <span>Tech Buddys</span>
+      </div>
+      <h1 id="teaser-heading">Something<br class="wide-break"> better is<br class="wide-break"> coming.</h1>
+    </section>
+    <div class="mosaic" id="mosaic-art" aria-hidden="true" data-pattern="original">
+      <img class="mosaic-base" src="mosaic-original.webp" alt="" width="1248" height="1800" fetchpriority="high">
+      <canvas class="mosaic-canvas" width="1248" height="1800" aria-hidden="true" hidden></canvas>
+    </div>
+  </main>
+  <script src="teaser.js" defer></script>
+</body>
+</html>
