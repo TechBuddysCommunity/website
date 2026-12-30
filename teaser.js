@@ -10,7 +10,7 @@
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const dwell = 4600, duration = 1050, cols = 4, rows = 6;
   const W=1248,H=1800; // Full-resolution 3x source pixels, capped regardless of devicePixelRatio.
-  let current = null, index = 0, timer = null, raf = null, generation = 0, visible = true, paused = false, transitioning = false;
+  let current = null, index = 0, timer = null, warmTimer = null, warmed = null, raf = null, generation = 0, visible = true, paused = false, transitioning = false;
   try { paused = localStorage.getItem('tb-artwork-reduced') === 'true'; } catch (_) {}
   const canRun = () => motion.matches && !paused && visible && !document.hidden;
   const path = i => 'mosaic-' + patterns[i] + '.webp';
@@ -30,6 +30,7 @@
           img.addEventListener('error',reject,{once:true});
         }
       }else{
+        img.fetchPriority='low';
         img.onload=ready;
         img.onerror=reject;
         img.src=path(i);
@@ -57,6 +58,7 @@
   function clear(){
     generation++;
     if(timer!==null)clearTimeout(timer);timer=null;
+    if(warmTimer!==null)clearTimeout(warmTimer);warmTimer=null;warmed=null;
     if(raf!==null)cancelAnimationFrame(raf);raf=null;
     transitioning=false;
     if(current&&!canvas.hidden)paint(current);
@@ -65,10 +67,14 @@
     if(!canRun()||!current||transitioning)return;
     const token=generation, target=(index+1)%patterns.length;
     // Decode the next image during the period the current image holds; never clear the canvas.
-    const next=load(target).then(image=>({image,target})).catch(()=>null);
+    // First visible content takes priority: begin low-priority decoding after a 1.2s hold.
+    const warm=()=>{warmTimer=null;if(token===generation&&canRun()&&!warmed)warmed=load(target).then(image=>({image,target})).catch(()=>null)};
+    warmTimer=setTimeout(warm,1200);
     timer=setTimeout(async()=>{
       timer=null;
-      const ready=await next;
+      if(warmTimer!==null){clearTimeout(warmTimer);warmTimer=null;warm()}
+      const pending=warmed; warmed=null;
+      const ready=await pending;
       if(token!==generation||!canRun())return;
       if(!ready){timer=setTimeout(()=>{timer=null;prepare()},9000);return}
       transition(ready.image,ready.target,token);

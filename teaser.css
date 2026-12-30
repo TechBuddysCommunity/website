@@ -7,6 +7,7 @@ body{font:400 1rem/1.5 Poppins,Arial,sans-serif}
 .teaser{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,47%);align-items:stretch}
 .message{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;padding:clamp(2rem,7vw,7.75rem);padding-block:clamp(3rem,12vh,9rem);gap:clamp(2rem,4vw,4.2rem)}
 .wordmark{display:flex;align-items:center;gap:clamp(.65rem,1.2vw,1.1rem);font-size:clamp(1.16rem,1.8vw,1.7rem);font-weight:700;line-height:1.06;letter-spacing:-.045em;white-space:nowrap}
+.wordmark picture{display:block;flex:none}
 .wordmark img{width:clamp(2.75rem,4vw,4rem);height:auto;display:block}
 h1{font-size:clamp(3.1rem,5.95vw,7.6rem);font-weight:700;line-height:1.045;letter-spacing:-.06em;margin:0;max-width:10.1ch;text-wrap:balance;overflow-wrap:anywhere}
 .mosaic{position:relative;isolation:isolate;overflow:hidden;min-height:100%;background:#142e27}
