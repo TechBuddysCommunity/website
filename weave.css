@@ -1,0 +1,365 @@
+/*
+ * Weave: a small Tech Buddys adaptation of GGDS v0.6.2 (Apache-2.0).
+ * Adapted from GGDS token definitions and field, button, notice, error-summary,
+ * skip-link and base focus styles. Weave uses GGDS v0.6.2 semantic roles with Tech Buddys brand colours. Tech Buddys
+ * typography, illustration, and layout are local, not government branding.
+ * Upstream: https://github.com/ghana-gds/ggds/tree/v0.6.2
+ * Licence: ggds-license.txt; provenance and usage: WEAVE.md.
+ */
+:root {
+  --weave-space-1: .25rem;
+  --weave-space-2: .5rem;
+  --weave-space-3: .75rem;
+  --weave-space-4: 1rem;
+  --weave-space-6: 1.5rem;
+  --weave-space-8: 2rem;
+  --weave-space-12: 3rem;
+  --weave-target: 44px;
+  --weave-radius-sm: 4px;
+  --weave-radius-md: 8px;
+  --weave-type-sm: .9375rem;
+  --weave-type-base: 1.0625rem;
+  --weave-type-lg: 1.25rem;
+  --weave-leading-tight: 1.2;
+  --weave-leading-body: 1.6;
+  --weave-motion-fast: 120ms;
+  --weave-ease: cubic-bezier(.2,0,0,1);
+  --weave-text: #171b18;
+  --weave-surface: #fff;
+  --weave-control: #5d7062;
+  --weave-muted: #4a574e;
+  --weave-interactive: #004a20;
+  --weave-strong: #006c2f;
+  --weave-focus: #ffbf47;
+  --weave-halo: #0b0c0c;
+  --weave-info: #006c2f;
+  --weave-info-surface: #e8f5ee;
+  --weave-danger: #b3261e;
+  --weave-danger-surface: #fdecea;
+  --weave-warning: #7a4b00;
+  --weave-warning-surface: #fff6e0;
+}
+/* Adapt GGDS's two-colour focus ring to the Tech Buddys palette. */
+:focus-visible {
+  outline: 3px solid var(--weave-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--weave-halo);
+}
+.skip, .ggds-skip-link {
+  position: fixed;
+  inset: 1rem auto auto 1rem;
+  transform: translateY(calc(-100% - 2rem));
+  padding: var(--weave-space-3) var(--weave-space-4);
+  min-height: var(--weave-target);
+  z-index: 600;
+  color: var(--weave-text);
+  background: var(--weave-surface);
+  border: 2px solid var(--weave-text);
+  font-weight: 700;
+}
+.skip:focus, .ggds-skip-link:focus { transform: none; }
+header nav a, header .more summary {
+  min-block-size: var(--weave-target);
+  display: flex;
+  align-items: center;
+}
+header nav a[aria-current=page] {
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .4em;
+}
+
+/* Accessible GGDS button pattern, scoped to explicit classes and drafts. */
+.ggds-button, .draft button:not(.copytext) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--weave-space-2);
+  min-height: var(--weave-target);
+  max-width: 100%;
+  padding: var(--weave-space-2) var(--weave-space-6);
+  border: 2px solid transparent;
+  border-radius: var(--weave-radius-sm);
+  background: var(--weave-strong);
+  color: var(--weave-surface);
+  font-family: inherit;
+  font-size: var(--weave-type-sm);
+  font-weight: 700;
+  line-height: 1.4;
+  text-align: center;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color var(--weave-motion-fast) var(--weave-ease);
+}
+.ggds-button:not([disabled]):not([aria-disabled=true]):hover,
+.draft button:not(.copytext):not([disabled]):hover { background: var(--weave-interactive); }
+.ggds-button--secondary, .draft button.copytext {
+  min-height: var(--weave-target);
+  padding: var(--weave-space-2) var(--weave-space-3);
+  border: 2px solid var(--weave-text);
+  border-radius: var(--weave-radius-sm);
+  background: var(--weave-surface);
+  color: var(--weave-text);
+}
+.ggds-button--secondary:not([disabled]):not([aria-disabled=true]):hover,
+.draft button.copytext:not([disabled]):hover {
+  background: var(--weave-info-surface);
+  color: var(--weave-text);
+}
+.ggds-button--quiet {
+  background: none;
+  color: var(--weave-text);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.ggds-button--quiet:not([disabled]):not([aria-disabled=true]):hover {
+  background: var(--weave-info-surface);
+  color: var(--weave-text);
+}
+.ggds-button:disabled, .ggds-button[aria-disabled=true], .draft button:disabled {
+  cursor: not-allowed;
+  opacity: .65;
+}
+.ggds-button-group, .draft-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--weave-space-3);
+}
+[hidden] { display: none !important; }
+
+/* Native controls and labels; deliberately no new JS validation library. */
+.ggds-field { margin-block-end: var(--weave-space-6); }
+.ggds-label, .draft label {
+  display: block;
+  margin-block-end: var(--weave-space-1);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.ggds-hint, .draft .public-note {
+  color: var(--weave-muted);
+  margin-block: var(--weave-space-1) var(--weave-space-2);
+  font-size: var(--weave-type-sm);
+  line-height: var(--weave-leading-body);
+}
+.ggds-input, .ggds-textarea, .ggds-select, .draft textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--weave-target);
+  max-width: 100%;
+  padding: var(--weave-space-2) var(--weave-space-3);
+  border: 2px solid var(--weave-control);
+  border-radius: var(--weave-radius-sm);
+  background: var(--weave-surface);
+  color: var(--weave-text);
+  font-family: inherit;
+  font-size: max(16px, 1em);
+  line-height: var(--weave-leading-body);
+}
+.ggds-textarea, .draft textarea { min-height: 8rem; resize: vertical; }
+.ggds-input:focus-visible, .ggds-textarea:focus-visible,
+.ggds-select:focus-visible, .draft textarea:focus-visible { border-color: var(--weave-text); }
+.ggds-input[aria-invalid=true], .ggds-textarea[aria-invalid=true],
+.ggds-select[aria-invalid=true], .draft textarea[aria-invalid=true] { border-color: var(--weave-danger); }
+.ggds-error-message { color: var(--weave-danger); font-weight: 700; margin-block: var(--weave-space-2); }
+.ggds-error-summary {
+  margin-block-end: var(--weave-space-8);
+  padding: var(--weave-space-4) var(--weave-space-6);
+  border: 4px solid var(--weave-danger);
+  background: var(--weave-danger-surface);
+  color: var(--weave-text);
+}
+.ggds-error-summary a { color: var(--weave-danger); text-decoration: underline; }
+
+/* GGDS's inline-start status border. States always require visible text. */
+.ggds-notice {
+  margin-block-end: var(--weave-space-6);
+  padding: var(--weave-space-4);
+  border-inline-start: 6px solid var(--weave-info);
+  background: var(--weave-info-surface);
+  color: var(--weave-text);
+  overflow-wrap: anywhere;
+  line-height: var(--weave-leading-body);
+}
+.ggds-notice--success { border-color: var(--weave-info); }
+.ggds-notice--warning { border-color: var(--weave-warning); background: var(--weave-warning-surface); }
+.ggds-notice--danger { border-color: var(--weave-danger); background: var(--weave-danger-surface); }
+.ggds-notice strong { font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ggds-button, .draft button, .skip { transition: none; }
+}
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; box-shadow: none; }
+  .ggds-notice, .ggds-error-summary, .ggds-button, .draft button {
+    border: 2px solid ButtonText;
+  }
+}
+
+/* Keep device-local discard visibly secondary and destructive, never a primary CTA. */
+.draft .draft-actions button.tb-discard {
+  border-color:transparent; background:transparent; color:var(--weave-danger);
+  text-decoration:underline; text-underline-offset:.2em; padding-inline:.75rem;
+}
+.draft .draft-actions button.tb-discard:hover:not(:disabled){background:var(--weave-danger-surface)}
+.draft .draft-actions button.tb-discard:disabled{color:var(--weave-muted);text-decoration:none}
+.draft .draft-actions .tb-review[aria-disabled="true"]{background:#5d7062;color:white}
+
+/* Shared editorial language: a logo-first local palette applied to GGDS semantic roles. */
+:root {
+  --tb-ink:#171b18; --tb-deep:#10291a; --tb-primary:#006c2f;
+  --tb-primary-hover:#004a20; --tb-primary-light:#e1f2e5;
+  --tb-subtle:#f5f7f5; --tb-tint:#f2f8f3; --tb-line:#dce3dd;
+  --tb-muted:#4a574e; --tb-white:#fff; --tb-focus:#ffbf47;
+  --ink:var(--tb-ink); --accent:var(--tb-primary); --line:1px solid var(--tb-line);
+}
+body{font-size:clamp(1rem,1.12vw,1.125rem);line-height:1.65;color:var(--tb-ink)}
+h1,h2,h3{line-height:1.15;letter-spacing:-.04em}
+.inside header{height:clamp(84px,7.5vw,126px);border-bottom:1px solid var(--tb-line)}
+header .invite, .inside .invite{background:var(--tb-primary);color:#fff;box-shadow:none;border-radius:4px}
+header .invite:hover,.inside .invite:hover{background:var(--tb-primary-hover);color:#fff}
+header .more div{z-index:5;background:white;border:1px solid var(--tb-line);border-radius:4px}
+:is(.participation-breadcrumb,.ed-breadcrumb,.discovery-crumb){font-size:.875rem;color:var(--tb-muted);line-height:1.5}
+:is(.pathway-label,.participation-kicker,.disc-kicker,.ed-meta){color:var(--tb-primary);font-size:.875rem;letter-spacing:.025em;text-transform:none;font-weight:700}
+.home .pathway-label{color:var(--tb-primary);font-size:.875rem;text-transform:none;letter-spacing:.025em}
+:is(.ed-lead-grid h1,.space-hero-copy h1,.community-title h1,.contact-title h1,.ev-heading h1,.res-intro h1){font-size:clamp(2.25rem,4.8vw,4.55rem);line-height:1.09;letter-spacing:-.05em}
+:is(.ed-lead-grid p,.community-title p,.contact-title>p,.ev-heading>p,.res-intro-grid p:not(.disc-kicker)){font-size:clamp(1rem,1.28vw,1.15rem);line-height:1.65}
+:is(.learn,.participation-link,.res-card-link,.res-suggest){color:var(--tb-primary);font-size:1rem;text-decoration:underline;text-underline-offset:.24em;text-decoration-thickness:1.5px;border:0;min-height:44px;display:inline-flex;align-items:center}
+.learn::after{display:none}
+:is(.learn,.participation-link,.res-card-link,.res-suggest):hover{color:var(--tb-deep);text-decoration:underline;text-decoration-thickness:2px}
+:is(.participation-action,.disc-action){background:var(--tb-primary);color:white;border-radius:4px;border:1px solid var(--tb-primary);min-height:44px}
+:is(.participation-action,.disc-action):hover{background:var(--tb-primary-hover);color:white;border-color:var(--tb-primary-hover)}
+.space-hero .participation-action-light{background:white;color:var(--tb-primary);border-color:white}
+.space-hero .participation-action-light:hover{background:var(--tb-primary-light);color:var(--tb-deep)}
+.space-hero{background:var(--tb-deep);border-radius:8px}
+.space-hero-copy .participation-kicker{color:var(--tb-primary-light)}
+.space-hero-copy>p:not(.participation-kicker){color:var(--tb-tint)}
+/* A reusable editorial artwork frame: a structured picture, not a page theme. */
+:is(.pathway-art,.project-cover,.journal-cover,.space-poster,.ev-feature,.about-mission,.community-listen){border-radius:8px;overflow:hidden}
+:is(.space-suggest,.project-idea,.journal-pitch,.ev-feature,.community-listen,.about-mission){background:var(--tb-tint);border:1px solid var(--tb-line);border-radius:8px}
+.contact-editorial{background:var(--tb-tint);border:1px solid var(--tb-line);border-radius:8px;grid-template-columns:minmax(0,1.5fr) minmax(0,.5fr)}
+.contact-form-stack{background:#fff;padding:clamp(1.25rem,3vw,3.5rem)}
+.contact-form-section h2{font-size:clamp(1.5rem,2.1vw,2rem)}
+.contact-art{background:var(--tb-tint)}
+.contact-art img{object-position:center;opacity:1}
+.about-mission-art{background:var(--tb-primary-light)}
+.community-listen-copy{background:var(--tb-tint)}
+.tb-highlight-year{border-radius:4px;color:white;background:var(--tb-deep)}
+.tb-highlight-year span{color:var(--tb-primary-light)}
+.tb-highlight-year strong{color:white}
+.tb-task-grid{border-radius:8px;overflow:hidden}
+.tb-task-grid article{background:white}
+.res-card{background:white;border:1px solid var(--tb-line);border-radius:8px}
+.res-resource-type,.res-topic-count{color:var(--tb-primary);background:var(--tb-primary-light)}
+.tb-steps li:before{background:var(--tb-primary-light);color:var(--tb-primary);border-radius:4px}
+.tb-offline-banner{border-top-color:var(--tb-focus);background:var(--tb-deep)}
+.tb-offline-banner strong{color:#fff}
+.tb-retry-connection{border-color:var(--tb-primary-light)}
+.tb-pwa-panel button:not(.tb-pwa-secondary):not(:disabled){background:var(--tb-primary);border-color:var(--tb-primary)}
+.tb-pwa-panel button{border-radius:4px}
+.story-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1rem,2vw,2rem);padding-bottom:clamp(1.2rem,3vw,3rem)}
+.story-stage{min-width:0;border-top:3px solid var(--tb-primary);padding:1.25rem 0}
+.story-stage svg{width:100%;height:auto;aspect-ratio:3/1.7;display:block;margin-bottom:1.3rem;border-radius:8px;background:var(--tb-tint)}
+.story-stage h3{font-size:clamp(1.25rem,1.7vw,1.6rem);margin:0 0 .6rem}
+.story-stage p{font-size:1rem;line-height:1.65;color:var(--tb-muted)}
+.space-feature-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;gap:clamp(1rem,2.5vw,2rem)}
+.space-feature{border:1px solid var(--tb-line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.space-feature-copy{padding:clamp(1.2rem,2.4vw,2.1rem);flex:1}
+.space-feature-copy h2{font-size:clamp(1.4rem,2.1vw,2rem)}
+.space-feature-copy .participation-kicker{color:var(--tb-primary)}
+.space-feature-copy .participation-link{margin-top:.8rem}
+.space-feature .space-poster{border-radius:0;max-height:190px;width:100%}
+.space-status{display:inline-flex;gap:.5rem;align-items:center;margin-bottom:.8rem;padding:.35rem .65rem;background:#edf1ed;color:var(--tb-muted);font-size:.875rem;border-radius:4px;font-weight:700}
+.home .home-pathways{gap:clamp(1.2rem,3vw,3rem)}
+.home .home-pathways section{border:1px solid var(--tb-line);border-radius:8px;padding:clamp(1rem,2.1vw,2rem)}
+.home .home-pathways .pathway-art{margin-bottom:1.2rem;aspect-ratio:12/4.5}
+.home .home-pathways p:not(.pathway-label){margin:.75rem 0 1rem}
+.home .home-pathways .tb-actions{gap:.4rem 1.25rem}
+.home .home-note{padding-top:clamp(2rem,4.5vw,4rem)}
+.home .copy .learn{display:inline-flex;justify-content:center;background:var(--tb-primary);color:white;padding:.7em 1.15em;border-radius:4px;text-decoration:none}
+.home .copy .learn:hover{background:var(--tb-primary-hover);color:white}
+@media(max-width:759px){
+  .inside header{height:76px}
+  :is(.ed-lead-grid h1,.space-hero-copy h1,.community-title h1,.contact-title h1,.ev-heading h1,.res-intro h1){font-size:clamp(2.05rem,8.3vw,3.2rem)}
+  .contact-editorial,.story-grid,.space-feature-grid{grid-template-columns:minmax(0,1fr)}
+  .story-grid{gap:0}
+  .story-stage{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);column-gap:1rem;align-items:start}
+  .story-stage svg{grid-row:1/3;margin:0;align-self:center}
+  .story-stage h3{margin:0 0 .4rem}
+  .story-stage p{grid-column:2}
+  .home .home-pathways section{padding:1rem}
+  .home #projects{margin-top:1.25rem}
+  .home .home-pathways .pathway-art{aspect-ratio:12/4.5}
+  .space-feature .space-poster{max-height:none}
+  .contact-art{display:none}
+  header #nav .invite{padding:.65rem 1rem;justify-content:center}
+}
+@media(max-width:350px){
+ .story-stage{grid-template-columns:1fr}
+ .story-stage svg{grid-row:auto;max-height:120px;margin-bottom:.8rem}
+ .story-stage p{grid-column:1}
+}
+
+/* The source mark uses green #01b033, amber #fec704, orange #fe4802, and near-black.
+ * Bright colours are illustration accents, not text or default controls. */
+:root{
+  --tb-mark-green:#01b033;
+  --tb-mark-gold:#fec704;
+  --tb-mark-orange:#fe4802;
+  --tb-mark-ink:#010101;
+}
+/* An ink-first interface avoids turning the entire website into a colour field. */
+header .brand,footer .brand{color:var(--tb-ink)}
+.home .copy .learn,.inside .invite,header .invite{background:var(--tb-primary);color:white}
+.home .copy .learn:hover,.inside .invite:hover,header .invite:hover{background:var(--tb-primary-hover);color:white}
+.contact-form-stack{background:#fff}
+.contact-editorial{background:var(--tb-tint)}
+.space-hero{background:var(--tb-deep)}
+.space-hero-copy .participation-kicker{color:var(--tb-primary-light)}
+/* Keep the original textile as art, with a clean neutral canvas. */
+.res-art,.project-cover,.pathway-art{background:var(--tb-tint)}
+
+/* V12 — one opaque desktop drawing surface, no poster controls or seams. */
+.mosaic-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.mosaic-canvas[hidden]{display:none!important}
+@media(max-width:1023px),(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){.mosaic-canvas,.artwork-preference{display:none!important}}
+/* Compact editorial content, rather than oversized cards. */
+.home .edge{padding-top:clamp(14px,2.15vw,34px)}
+.home #about{padding:clamp(34px,4.2vw,64px) 0}
+.home .home-pathways{padding:clamp(28px,4vw,56px) 0}
+.home .home-pathways .pathway-art{aspect-ratio:12/3.4;margin-bottom:1rem}
+.home .home-pathways .pathway-art svg{width:100%;height:100%;display:block}
+.home .home-pathways h2{font-size:clamp(1.35rem,2vw,1.85rem);line-height:1.2}
+.home .tb-highlight{grid-template-columns:minmax(0,10rem) minmax(0,1fr);gap:clamp(1rem,3vw,2rem);padding:1.35rem 0;margin:0 0 1rem}
+.home .tb-highlight-year{align-self:start;display:flex;align-items:baseline;justify-content:space-between;gap:.45rem;flex-wrap:wrap;background:var(--tb-tint);color:var(--tb-primary);border:1px solid var(--tb-line);padding:.75rem .85rem;min-height:0;border-radius:4px}
+.home .tb-highlight-year span{font-size:.83rem;color:var(--tb-muted)}
+.home .tb-highlight-year strong{font-size:1.15rem;line-height:1.25;letter-spacing:-.01em;color:var(--tb-primary)}
+.home .tb-highlight h2{font-size:clamp(1.3rem,2vw,1.8rem)}
+.home .tb-highlight p{font-size:1rem}
+.home .home-note{padding:clamp(26px,3vw,48px) 0}
+.home header .invite{background:#fff;border:2px solid #171b18;color:#171b18;box-shadow:0 2px 8px #142e2733}
+.home header .invite:hover{background:#f2f8f3;color:#006c2f;border-color:#006c2f}
+.artwork-preference{display:flex;justify-content:flex-end;border-top:1px solid var(--tb-line);padding:.65rem 0}
+.artwork-preference[hidden]{display:none!important}
+.mosaic-motion{background:transparent;border:0;color:var(--tb-primary);text-decoration:underline;font-size:.875rem;font-weight:700;min-height:44px;padding:0 .35rem}
+@media(max-width:759px){.home .edge{padding:0}.home #about,.home .home-pathways{padding:2rem 0}.home .tb-highlight{grid-template-columns:1fr;gap:.8rem}.home .tb-highlight-year{justify-self:start;gap:.7rem}.home .home-pathways .pathway-art{aspect-ratio:12/4.2}.home .tb-highlight h2{font-size:1.25rem}}
+
+/* V14 — compact, paired pathways: one meaningful icon, consistent actions. */
+.home .home-pathways{gap:clamp(.9rem,2vw,1.5rem);padding:clamp(24px,3vw,42px) 0}
+.home .home-pathways .pathway-card{padding:clamp(1rem,2vw,1.6rem);min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:0}
+.pathway-top{display:flex;align-items:center;gap:1rem;min-width:0}
+.pathway-top>div:last-child{min-width:0}
+.pathway-icon{flex:0 0 auto;width:clamp(52px,5vw,68px);aspect-ratio:1}
+.pathway-icon svg{display:block;width:100%;height:100%}
+.home .pathway-top .pathway-label{font-size:.8rem;letter-spacing:.01em;margin:0 0 .22rem}
+.home .home-pathways .pathway-top h2{font-size:clamp(1.15rem,1.65vw,1.6rem);line-height:1.2;letter-spacing:-.04em}
+.home .home-pathways .pathway-card>p{max-width:55ch;margin:.9rem 0 1.1rem;font-size:clamp(.95rem,1.05vw,1rem);line-height:1.6}
+.home .home-pathways .tb-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:auto;align-items:center}
+.home .pathway-cta{min-height:44px;padding:.55rem .9rem;border:1px solid #006c2f;border-radius:5px;font-size:.875rem;font-weight:700;line-height:1.2;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.home .pathway-primary{background:#006c2f;color:#fff}
+.home .pathway-primary:hover{background:#004a20;color:#fff;text-decoration:none}
+.home .pathway-secondary{background:#fff;color:#006c2f;border-color:#a7beb0}
+.home .pathway-secondary:hover{background:#e8f5ec;color:#004a20;border-color:#006c2f;text-decoration:none}
+@media(max-width:759px){.home .home-pathways{padding:1.5rem 0}.home .home-pathways .pathway-card{padding:1rem}.home #projects{margin-top:0}.pathway-top{gap:.75rem}.home .home-pathways .pathway-card>p{margin:.8rem 0 1rem}.home .home-pathways .tb-actions{gap:.55rem}.home .pathway-cta{font-size:.82rem;padding:.5rem .72rem}}
