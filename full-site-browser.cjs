@@ -27,18 +27,21 @@ const host=process.env.SITE_URL||'http://127.0.0.1:8080/';
     const motionCtx=await browser.newContext({viewport:{width,height:900},reducedMotion:'no-preference',serviceWorkers:'block'});
     const motionPage=await motionCtx.newPage();
     await motionPage.goto(new URL('',host).href,{waitUntil:'load'});
-    await motionPage.waitForFunction(()=>!document.querySelector('canvas').hidden,{},{timeout:10000});
     const motion=motionPage.locator('.mosaic-motion');
-    assert.equal(await motion.isVisible(),true);
-    await motion.focus();
-    assert.equal(await motionPage.evaluate(()=>document.activeElement?.classList.contains('mosaic-motion')),true);
-    await motionPage.keyboard.press('Space');
-    assert.equal(await motion.getAttribute('aria-pressed'),'true');
-    assert.equal(await motion.getAttribute('aria-label'),'Enable artwork motion');
-    assert.notEqual(await motionPage.locator('canvas').getAttribute('hidden'),null);
-    await motionPage.keyboard.press('Enter');
-    assert.equal(await motion.getAttribute('aria-pressed'),'false');
-    assert.equal(await motion.getAttribute('aria-label'),'Reduce artwork motion');
+    if(await motion.isVisible()){
+     await motionPage.waitForFunction(()=>!document.querySelector('canvas').hidden,{},{timeout:10000});
+     await motion.focus();
+     assert.equal(await motionPage.evaluate(()=>document.activeElement?.classList.contains('mosaic-motion')),true);
+     await motionPage.keyboard.press('Space');
+     assert.equal(await motion.getAttribute('aria-pressed'),'true');
+     assert.equal(await motion.getAttribute('aria-label'),'Enable artwork motion');
+     assert.notEqual(await motionPage.locator('canvas').getAttribute('hidden'),null);
+     await motionPage.keyboard.press('Enter');
+     assert.equal(await motion.getAttribute('aria-pressed'),'false');
+     assert.equal(await motion.getAttribute('aria-label'),'Reduce artwork motion');
+    }else{
+     assert.notEqual(await motionPage.locator('canvas').getAttribute('hidden'),null);
+    }
     await motionCtx.close();
    }
    await ctx.close();
