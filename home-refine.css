@@ -1,0 +1,49 @@
+/* Home: preserve the approved Ceedcap composition and the original mosaic. */
+.home #about { align-items:start; padding:clamp(54px,7vw,112px) 0; }
+.home #about h2 { max-width:13ch; }
+.home #about p { margin:0; }
+.home .home-pathways { gap:clamp(24px,5vw,78px); padding:clamp(48px,6vw,92px) 0; }
+.home .home-pathways section { min-width:0; }
+.home .pathway-art { width:100%; overflow:hidden; aspect-ratio: 12 / 5; margin-bottom:1.4rem; }
+.home .pathway-art svg { display:block; width:100%; height:100%; }
+.home .pathway-label { text-transform:uppercase; letter-spacing:.08em; font-weight:700; font-size:clamp(12px,.9em,14px); color:#006c2f; margin:0 0 .6rem; }
+.home .home-pathways h2 { font-size:clamp(25px,2.65vw,40px); line-height:1.2; letter-spacing:-.035em; }
+.home .home-pathways p:not(.pathway-label){max-width:43ch;margin:1em 0 1.8em;}
+.home .home-note { display:grid; grid-template-columns:34% 1fr; gap:7%; align-items:start; padding:clamp(40px,5.8vw,92px) 0; border-bottom:var(--line); }
+.home .home-note p:not(.pathway-label){max-width:42em;line-height:1.65;}
+.home .home-note .learn{margin-top:1rem;}
+@media(max-width:759px){
+ .home .art{ width:clamp(110px,32vw,160px); aspect-ratio:2.1; top:0; }
+ .home .copy{ padding-top:clamp(90px,22vw,125px); padding-bottom:14%; }
+ .home #about,.home .home-pathways{padding:12% 0;}
+ .home #about h2{max-width:none;}
+ .home #about div{margin-top:1.1rem;}
+ .home #projects{margin-top:2.8rem;}
+ .home .home-pathways section{display:block;}
+ .home .home-note{display:block; padding:12% 0;}
+ .home .home-note h2{margin-bottom:.8rem;}
+}
+
+/* Discrete textile tiles are revealed as a wave, on desktop only. */
+.home .mosaic{position:relative;aspect-ratio:416/600;width:100%;cursor:default;isolation:isolate}
+.mosaic-base{display:block;width:100%;height:auto}
+.mosaic-overlay{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));pointer-events:none}
+.mosaic-overlay span{display:block;min-width:0;min-height:0;background-repeat:no-repeat;background-size:400% 600%;animation:mosaic-weave .57s cubic-bezier(.22,.61,.36,1) var(--delay) both}
+@keyframes mosaic-weave{0%{opacity:0;transform:translateY(5%) scale(.96)}40%{opacity:1}100%{opacity:1;transform:none}}
+.mosaic-controls{position:absolute;z-index:1;inset:auto 1.1rem 1.1rem auto;display:flex;align-items:center;gap:.4rem;background:white;color:#171b18;padding:.3rem .4rem .3rem .9rem;border:1px solid #dce3dd;border-radius:4px;box-shadow:0 3px 15px #10291a33;font-size:.85rem;line-height:1.3}
+.mosaic-controls[hidden]{display:none!important}
+.mosaic-name{font-weight:700;margin-right:.45rem;min-width:3.7rem}
+.mosaic-controls button{min-height:44px;min-width:50px;padding:.4rem .65rem;border:1px solid #dce3dd;background:white;border-radius:4px;font-weight:700;color:#006c2f}
+.mosaic-controls button:hover:not(:disabled){background:#f2f8f3;border-color:#006c2f}
+.mosaic-controls button:disabled{opacity:.45;cursor:default}
+@media(max-width:1023px){.mosaic-overlay,.mosaic-controls{display:none!important}}
+@media(max-width:759px){.home .mosaic{position:absolute;right:0;top:0;width:clamp(110px,32vw,160px);aspect-ratio:2.1;overflow:hidden}}
+@media(prefers-reduced-motion:reduce){.mosaic-overlay,.mosaic-controls{display:none!important}.mosaic-overlay span{animation:none}}
+/* Lock art geometry between 416×600 and 400×600 source files.
+   Control placement and the rest of the page must never move during a swap. */
+.home .mosaic-base{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+@media(max-width:759px){.home .mosaic-base{height:auto;bottom:auto}}
+@media(hover:none),(pointer:coarse){.mosaic-overlay,.mosaic-controls{display:none!important}}
+
+.home .edge{background-image:url(mosaic-original-selvedge.svg)}
+@media(max-width:759px){.home .edge{background:none}}

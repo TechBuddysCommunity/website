@@ -1,0 +1,27 @@
+/* Offline reading/install controls: unobtrusive online, clear when disconnected. */
+.tb-pwa-panel{border-top:1px solid #dce3dd;padding:1.1rem 0;font-size:max(14px,.85em);max-width:100%;color:var(--ink,#10291a)}
+.tb-pwa-panel details{border:0}
+.tb-pwa-panel summary{display:flex;align-items:center;gap:.75rem;padding:.7rem 0;min-height:44px;font-weight:700;cursor:pointer;list-style:none}
+.tb-pwa-panel summary::after{content:'+';font:1.6rem Arial,sans-serif;margin-left:auto}
+.tb-pwa-panel details[open] summary::after{content:'−'}
+.tb-pwa-content{max-width:44rem;padding:.6rem 0 1.2rem}
+.tb-pwa-content p{margin:.5rem 0 1rem;line-height:1.62}
+.tb-pwa-state{font-weight:700;color:#006c2f}
+.tb-pwa-actions{display:flex;flex-wrap:wrap;gap:.55rem}
+.tb-pwa-panel button{padding:.72rem 1rem;min-height:44px;background:#10291a;border:1px solid #10291a;color:white;font:700 max(14px,.9em)/1.3 Poppins,sans-serif;cursor:pointer}
+.tb-pwa-panel button.tb-pwa-secondary{background:white;color:#10291a}
+.tb-pwa-panel button:disabled{background:#edf1ed;border-color:#9eaca0;color:#4a574e;cursor:default}
+.tb-pwa-note{font-size:max(14px,.9em);color:#4a574e}
+.tb-offline-banner{position:fixed;z-index:30;bottom:0;left:0;right:0;display:flex;align-items:center;gap:.75rem;background:#10291a;color:white;padding:.72rem max(1rem,6.65vw) calc(.72rem + env(safe-area-inset-bottom,0px));font:400 max(14px,.85em)/1.4 Poppins,sans-serif;border-top:4px solid #e1f2e5;box-shadow:0 -3px 18px #10291a22}
+.tb-offline-banner strong{color:#e1f2e5;font-weight:700;white-space:nowrap}
+.tb-pwa-panel [hidden],.tb-offline-banner[hidden]{display:none!important}
+body.tb-offline{padding-bottom:5.7rem}
+@media(max-width:500px){
+ .tb-offline-banner{display:block;line-height:1.45;padding:.65rem 1rem calc(.65rem + env(safe-area-inset-bottom,0px))}
+ .tb-offline-banner strong{display:block;margin-bottom:.12rem}
+ body.tb-offline{padding-bottom:7rem}
+ .tb-pwa-actions button{min-width:44px}
+}
+.tb-retry-connection{margin-left:auto;min-height:44px;flex:none;border:1px solid #e1f2e5;border-radius:4px;padding:.4rem .8rem;background:transparent;color:#fff;font:700 14px/1.4 Poppins,sans-serif;text-decoration:underline;text-underline-offset:3px}
+.tb-retry-connection:hover{background:#004a20}
+@media(max-width:500px){.tb-retry-connection{display:block;margin:.25rem 0 0;min-height:44px}.tb-offline-banner{padding-bottom:calc(.6rem + env(safe-area-inset-bottom,0px))}body.tb-offline{padding-bottom:10rem}}
