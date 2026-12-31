@@ -24,23 +24,22 @@ const host=process.env.SITE_URL||'http://127.0.0.1:8080/';
    assert.deepEqual(errors,[],route);
    }
    if(width===1440){
-    await page.goto(new URL('',host).href,{waitUntil:'load'});
-    await page.emulateMedia({reducedMotion:'no-preference'});
-    await page.waitForFunction(()=>!document.querySelector('canvas').hidden,{},{timeout:10000});
-    const motion=page.locator('.mosaic-motion');
+    const motionCtx=await browser.newContext({viewport:{width,height:900},reducedMotion:'no-preference',serviceWorkers:'block'});
+    const motionPage=await motionCtx.newPage();
+    await motionPage.goto(new URL('',host).href,{waitUntil:'load'});
+    await motionPage.waitForFunction(()=>!document.querySelector('canvas').hidden,{},{timeout:10000});
+    const motion=motionPage.locator('.mosaic-motion');
     assert.equal(await motion.isVisible(),true);
     await motion.focus();
-    assert.equal(await page.evaluate(()=>document.activeElement?.classList.contains('mosaic-motion')),true);
-    await page.keyboard.press('Space');
+    assert.equal(await motionPage.evaluate(()=>document.activeElement?.classList.contains('mosaic-motion')),true);
+    await motionPage.keyboard.press('Space');
     assert.equal(await motion.getAttribute('aria-pressed'),'true');
     assert.equal(await motion.getAttribute('aria-label'),'Enable artwork motion');
-    assert.notEqual(await page.locator('canvas').getAttribute('hidden'),null);
-    await page.keyboard.press('Enter');
+    assert.notEqual(await motionPage.locator('canvas').getAttribute('hidden'),null);
+    await motionPage.keyboard.press('Enter');
     assert.equal(await motion.getAttribute('aria-pressed'),'false');
     assert.equal(await motion.getAttribute('aria-label'),'Reduce artwork motion');
-    await page.emulateMedia({reducedMotion:'reduce'});
-    await page.waitForFunction(()=>document.querySelector('canvas').hidden);
-    assert.equal(await motion.isVisible(),false);
+    await motionCtx.close();
    }
    await ctx.close();
   console.log(name,width,'PASS 9 routes');

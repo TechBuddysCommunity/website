@@ -109,6 +109,7 @@ nav [aria-current]{text-decoration:underline;text-decoration-color:var(--accent)
 .chapter p+p{margin-top:1em}
 @media(prefers-reduced-motion:no-preference){
 .sound rect{transform-origin:center;transform-box:fill-box}
+.sound rect:nth-child(1){--i:0}.sound rect:nth-child(2){--i:1}.sound rect:nth-child(3){--i:2}.sound rect:nth-child(4){--i:3}.sound rect:nth-child(5){--i:4}.sound rect:nth-child(6){--i:5}.sound rect:nth-child(7){--i:6}.sound rect:nth-child(8){--i:7}.sound rect:nth-child(9){--i:8}.sound rect:nth-child(10){--i:9}.sound rect:nth-child(11){--i:10}.sound rect:nth-child(12){--i:11}.sound rect:nth-child(13){--i:12}.sound rect:nth-child(14){--i:13}.sound rect:nth-child(15){--i:14}.sound rect:nth-child(16){--i:15}.sound rect:nth-child(17){--i:16}
 .playing rect{animation:voice .65s ease-in-out calc(var(--i)*45ms) 2}
 @keyframes voice{0%,100%{transform:scaleY(1)}45%{transform:scaleY(.25)}}
 .learn{transition:border-color .2s,color .2s}
