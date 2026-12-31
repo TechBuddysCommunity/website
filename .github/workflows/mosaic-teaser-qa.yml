@@ -1,8 +1,7 @@
-name: Mosaic coming-soon QA
+name: Website release QA
 on:
   pull_request:
     branches: [main]
-    paths: ['index.html','teaser.*','mosaic-*.webp','mosaic-social.png','Poppins_*.woff','check-teaser.mjs','check-site.mjs','teaser-browser.cjs','_headers','.github/workflows/mosaic-teaser-qa.yml']
 permissions:
   contents: read
 jobs:
@@ -13,7 +12,11 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - run: node --check teaser.js && node check-teaser.mjs && node check-site.mjs
+      - run: |
+          python3 full-site-check.py
+          node --test full-drafts.test.mjs full-mosaic.test.cjs full-sw.test.cjs
+          for f in site.js pwa.js drafts.js mosaic.js sw.js; do node --check "$f" || exit 1; done
+          node check-site.mjs
   browser:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
@@ -35,10 +38,10 @@ jobs:
           else
             npx playwright install --with-deps "$BROWSER"
           fi
-      - name: Test actual landing page
+      - name: Test all nine routes at four widths
         env:
           BROWSER: ${{ matrix.browser }}
         run: |
-          python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/tb-teaser-http.log 2>&1 &
+          python3 full-site-server.py >/tmp/tech-buddys-http.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
-          node teaser-browser.cjs
+          node full-site-browser.cjs

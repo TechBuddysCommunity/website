@@ -4,15 +4,15 @@ import {readFileSync} from 'node:fs';
 const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const headers = readFileSync(new URL('./_headers', import.meta.url), 'utf8');
 
-for (const [name, value] of [
-  ['canonical URL', '<link rel="canonical" href="https://techbuddys.org/">'],
-  ['favicon', '<link rel="icon" type="image/png" href="favicon.png">'],
-  ['Open Graph image', '<meta property="og:image" content="https://techbuddys.org/mosaic-social.png">'],
-  ['Twitter card', '<meta name="twitter:card" content="summary_large_image">'],
-  ['Twitter title', '<meta name="twitter:title" content="Tech Buddys">'],
-  ['Twitter description', '<meta name="twitter:description" content="Something better is coming.">'],
+for (const [name, pattern] of [
+  ['canonical URL', /<link rel="canonical" href="https:\/\/techbuddys\.org\/">/],
+  ['favicon', /<link rel="icon" href="mark\.png">/],
+  ['Open Graph image', /<meta property="og:image" content="https:\/\/techbuddys\.org\/social\.png">/],
+  ['Twitter card', /<meta name="twitter:card" content="summary_large_image">/],
+  ['Twitter title', /<meta name="twitter:title" content="[^"]+">/],
+  ['Twitter description', /<meta name="twitter:description" content="[^"]+">/],
 ]) {
-  assert.ok(html.includes(value), `missing ${name}`);
+  assert.match(html, pattern, `missing ${name}`);
 }
 
 for (const header of [
