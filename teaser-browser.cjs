@@ -23,7 +23,7 @@ const base=process.env.TEASER_TEST_URL||'http://127.0.0.1:8080/';
      role:art.getAttribute('role'),tabIndex:art.tabIndex,heading:document.querySelector('h1').textContent.replace(/\s+/g,' ').trim()
     };
    });
-   assert.ok(state.s<=state.w+1);assert.equal(state.mark,520);
+   assert.ok(state.s<=state.w+1);assert.equal(state.mark,256);
    assert.equal(state.canvasW,1248);assert.equal(state.canvasH,1800);
    if(mobile){
     assert.ok(Math.abs(state.artH-state.artW*1200/832)<=1,JSON.stringify(state));assert.ok(Math.abs(state.artW-width)<=1);
@@ -42,6 +42,27 @@ const base=process.env.TEASER_TEST_URL||'http://127.0.0.1:8080/';
    assert.equal(await art.getAttribute('role'),null);assert.equal(await art.getAttribute('tabindex'),null);assert.equal(await art.getAttribute('aria-hidden'),'true');
    assert.deepEqual(errors,[]);await c.close();console.log(name,width,'PASS',Math.round(state.artW)+'×'+Math.round(state.artH),'canvas',state.canvasW+'×'+state.canvasH);
   }
+  // Simulate a slow first artwork transfer; shell/brand remains readable independently.
+  const slow=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,reducedMotion:'no-preference'});
+  const sp=await slow.newPage(),requested=[];
+  let releaseOriginal, originalStarted;
+  const gate=new Promise(resolve=>{releaseOriginal=resolve});
+  const started=new Promise(resolve=>{originalStarted=resolve});
+  sp.on('request',r=>{if(r.url().includes('mosaic-')&&r.url().endsWith('.webp'))requested.push(r.url())});
+  await sp.route('**/mosaic-original.webp',async route=>{originalStarted();await gate;await route.continue()});
+  await sp.goto(base,{waitUntil:'domcontentloaded'});
+  await started;
+  await sp.waitForFunction(()=>document.querySelector('.wordmark img').complete&&document.querySelector('.wordmark img').naturalWidth>0);
+  assert.equal(await sp.locator('h1').isVisible(),true);
+  assert.equal(await sp.locator('canvas').evaluate(e=>e.hidden),true);
+  assert.equal(requested.length,1,'no next artwork request before original is ready');
+  releaseOriginal();
+  await sp.waitForFunction(()=>!document.querySelector('canvas').hidden);
+  assert.equal(requested.length,1,'first canvas paint does not compete with next download');
+  await sp.waitForRequest(r=>r.url().endsWith('/mosaic-market-day.webp'),{timeout:7500});
+  await sp.waitForFunction(()=>document.querySelector('#mosaic-art').dataset.pattern==='market-day',{},{timeout:15000});
+  assert.equal(requested.length,2,'only immediate next artwork warms');
+  await slow.close();console.log(name,'delayed original / independent shell / deferred next artwork PASS');
   const c=await browser.newContext({viewport:{width:390,height:844},javaScriptEnabled:false});const page=await c.newPage();await page.goto(base);
   assert.equal(await page.locator('.mosaic-base').evaluate(e=>e.complete&&e.naturalWidth===1248),true);
   assert.equal(await page.locator('canvas').evaluate(e=>e.hidden),true);assert.equal(await page.locator('#mosaic-art').getAttribute('role'),null);

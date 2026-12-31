@@ -2,7 +2,7 @@ name: Mosaic coming-soon QA
 on:
   pull_request:
     branches: [main]
-    paths: ['index.html','teaser.*','mosaic-*.webp','mosaic-social.png','Poppins_*.woff','check-teaser.mjs','teaser-browser.cjs','.github/workflows/mosaic-teaser-qa.yml']
+    paths: ['index.html','teaser.*','mosaic-*.webp','mosaic-social.png','mark-display.webp','mark.png','Poppins_*.woff','check-teaser.mjs','teaser-browser.cjs','.github/workflows/mosaic-teaser-qa.yml']
 permissions:
   contents: read
 jobs:
