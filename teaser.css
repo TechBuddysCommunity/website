@@ -24,7 +24,8 @@ h1{font-size:clamp(3.1rem,5.95vw,7.6rem);font-weight:700;line-height:1.045;lette
  .wordmark img{width:clamp(2.1rem,8vw,3.1rem)}
  h1{font-size:clamp(2.35rem,8.4vw,5.2rem);max-width:15ch;letter-spacing:-.055em;line-height:1.09;text-wrap:balance}
  .wide-break{display:none}
- .mosaic{min-height:0;width:100%;aspect-ratio:832/1200}
+ /* Reserve the portrait footprint without relying on grid aspect-ratio auto sizing in WebKit. */
+ .mosaic{position:relative;min-height:0;width:100%;height:0;padding-top:144.230769%;aspect-ratio:auto}
  .mosaic-base,.mosaic-canvas{object-fit:contain}
 }
 @media(max-width:360px){.message{padding:1.2rem 1.15rem 1rem;gap:1rem}h1{font-size:2.35rem}}
