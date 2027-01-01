@@ -28,7 +28,14 @@ const host=process.env.SITE_URL||'http://127.0.0.1:8080/';
     const motionPage=await motionCtx.newPage();
     await motionPage.goto(new URL('',host).href,{waitUntil:'load'});
     const motion=motionPage.locator('.mosaic-motion');
-    if(await motion.isVisible()){
+    const capabilities=await motionPage.evaluate(()=>({
+     desktop:matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)').matches,
+     motion:matchMedia('(prefers-reduced-motion: no-preference)').matches
+    }));
+    const shouldAnimate=capabilities.desktop&&capabilities.motion;
+    console.log(name,width,'motion capabilities',JSON.stringify(capabilities),'expected animation',shouldAnimate);
+    assert.equal(await motion.isVisible(),shouldAnimate);
+    if(shouldAnimate){
      await motionPage.waitForFunction(()=>!document.querySelector('canvas').hidden,{},{timeout:10000});
      await motion.focus();
      assert.equal(await motionPage.evaluate(()=>document.activeElement?.classList.contains('mosaic-motion')),true);
