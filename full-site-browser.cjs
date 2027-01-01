@@ -22,8 +22,36 @@ const host=process.env.SITE_URL||'http://127.0.0.1:8080/';
    assert.ok(s.brand>0,JSON.stringify(s));
    assert.ok(s.head.trim());
    assert.deepEqual(errors,[],route);
-  }
-  await ctx.close();
+   }
+   if(width===1440){
+    const motionCtx=await browser.newContext({viewport:{width,height:900},reducedMotion:'no-preference',serviceWorkers:'block'});
+    const motionPage=await motionCtx.newPage();
+    await motionPage.goto(new URL('',host).href,{waitUntil:'load'});
+    const motion=motionPage.locator('.mosaic-motion');
+    const capabilities=await motionPage.evaluate(()=>({
+     desktop:matchMedia('(min-width:1024px) and (hover:hover) and (pointer:fine)').matches,
+     motion:matchMedia('(prefers-reduced-motion: no-preference)').matches
+    }));
+    const shouldAnimate=capabilities.desktop&&capabilities.motion;
+    console.log(name,width,'motion capabilities',JSON.stringify(capabilities),'expected animation',shouldAnimate);
+    assert.equal(await motion.isVisible(),shouldAnimate);
+    if(shouldAnimate){
+     await motionPage.waitForFunction(()=>!document.querySelector('canvas').hidden,{},{timeout:10000});
+     await motion.focus();
+     assert.equal(await motionPage.evaluate(()=>document.activeElement?.classList.contains('mosaic-motion')),true);
+     await motionPage.keyboard.press('Space');
+     assert.equal(await motion.getAttribute('aria-pressed'),'true');
+     assert.equal(await motion.getAttribute('aria-label'),'Enable artwork motion');
+     assert.notEqual(await motionPage.locator('canvas').getAttribute('hidden'),null);
+     await motionPage.keyboard.press('Enter');
+     assert.equal(await motion.getAttribute('aria-pressed'),'false');
+     assert.equal(await motion.getAttribute('aria-label'),'Reduce artwork motion');
+    }else{
+     assert.notEqual(await motionPage.locator('canvas').getAttribute('hidden'),null);
+    }
+    await motionCtx.close();
+   }
+   await ctx.close();
   console.log(name,width,'PASS 9 routes');
  }
  } finally{await browser.close()}

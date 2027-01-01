@@ -25,7 +25,13 @@
     });
   }
   function paint(img){ctx.drawImage(img,0,0,W,H)}
-  function controls(){preference.hidden=!allowed();control.setAttribute('aria-pressed',String(paused));control.textContent=paused?'Artwork motion off':'Reduce artwork motion'}
+  function controls(){
+    preference.hidden=!allowed();
+    const label=paused?'Enable artwork motion':'Reduce artwork motion';
+    control.setAttribute('aria-pressed',String(paused));
+    control.setAttribute('aria-label',label);
+    control.textContent=label;
+  }
   function clear(){
     generation++;
     if(timer!==null)clearTimeout(timer);timer=null;

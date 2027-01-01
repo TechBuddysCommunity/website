@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),{test}=require('node:test'),vm=requir
 const src=fs.readFileSync(require('node:path').join(__dirname,'./mosaic.js'),'utf8');
 async function harness(desktop=true,motion=true){
  let seq=0;const timers=new Map(),frames=new Map(),loads=[],draws=[];
- const el=()=>({hidden:true,dataset:{},attrs:{},listeners:{},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,v){this.listeners[k]=v}});
+ const el=()=>({hidden:true,dataset:{},attrs:{},listeners:{},textContent:'',setAttribute(k,v){this.attrs[k]=v},addEventListener(k,v){this.listeners[k]=v}});
  const canvas=el(),art=el(),pref=el(),control=el();canvas.getContext=()=>({drawImage(...a){draws.push(a)}});
  art.querySelector=()=>canvas;pref.querySelector=()=>control;
  const doc={hidden:false,querySelector:s=>s==='#mosaic-art'?art:pref,addEventListener(k,v){this[k]=v}};
@@ -25,7 +25,7 @@ test('original and successor decode before the first transition; every frame has
  x.frame(1100);assert.equal(x.art.dataset.pattern,'market-day');assert.equal(x.draws.at(-1)[0].file,'mosaic-market-day.webp');assert.equal(x.loads.at(-1),'mosaic-kente.webp');
 });
 test('footer reduce-motion setting stops timer/frames and restores static original',async()=>{
- const x=await harness();await x.tick(4600);x.frame(50);x.control.listeners.click();await x.flush();assert.equal(x.canvas.hidden,true);assert.equal(x.control.attrs['aria-pressed'],'true');assert.equal(x.timers.size,0);assert.equal(x.frames.size,0);
+ const x=await harness();assert.equal(x.control.textContent,'Reduce artwork motion');assert.equal(x.control.attrs['aria-label'],'Reduce artwork motion');await x.tick(4600);x.frame(50);x.control.listeners.click();await x.flush();assert.equal(x.canvas.hidden,true);assert.equal(x.control.attrs['aria-pressed'],'true');assert.equal(x.control.textContent,'Enable artwork motion');assert.equal(x.control.attrs['aria-label'],'Enable artwork motion');assert.equal(x.timers.size,0);assert.equal(x.frames.size,0);
 });
 test('system preference change stops desktop motion and restores original',async()=>{
  const x=await harness();x.b.matches=false;x.b.change();await x.flush();assert.equal(x.canvas.hidden,true);assert.equal(x.art.dataset.pattern,'original');assert.equal(x.pref.hidden,true);
